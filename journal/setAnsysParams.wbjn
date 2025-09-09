@@ -1,0 +1,38 @@
+import os
+import json
+import sys
+
+# Ottieni i percorsi da variabili d'ambiente
+log_path = os.environ.get("TESI_LOG_PATH")
+param_path = os.environ.get("TESI_PARAM_PATH")
+
+if log_path is None or param_path is None:
+    raise Exception("Variabili d'ambiente TESI_LOG_PATH o TESI_PARAM_PATH non definite.")
+
+param_file = open(param_path, "r")
+
+def log(message, error=False):
+    log_file = open(log_path, "w")
+    if error:
+        message = "ERROR: " + str(message)
+    log_file.write(str(message) + "\n")
+    log_file.close()
+    print(str(message))
+    sys.stdout.flush()
+
+parsed_params = json.load(param_file)
+param_file.close()
+
+for p in parsed_params:
+    ansys_param = Parameters.GetParameter(Name=p["ansysParam"])
+    if ansys_param is None:
+        log("Parameter " + p["ansysParam"] + " not found in Ansys parameters.", True)
+        exit(1)
+    suffix = ' ' + p["unit"] if p["unit"] != '' else ''
+    log("Setting Ansys parameter: " + p["ansysParam"] + " to value: " + str(p["value"]) + suffix)
+    ansys_param.Expression = str(p["value"]) + suffix
+
+log("Updating and saving the project...")
+# Aggiorna il progetto
+Update()
+Save(Overwrite=True)

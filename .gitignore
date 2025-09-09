@@ -1,0 +1,3 @@
+**ansys-project/*.backup
+/python-code/venv/
+logs/
